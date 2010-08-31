@@ -21,6 +21,8 @@ or see http://www.gnu.org/licenses/agpl.txt.
 #ifndef TIMEUTIL_H_
 #define TIMEUTIL_H_
 
+#include <climits>
+#include <cstdlib>
 #include <sys/time.h>
 
 /** Returns a timestamp (now) in seconds (incl. a fractional part). */
