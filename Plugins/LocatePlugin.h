@@ -28,7 +28,7 @@ or see http://www.gnu.org/licenses/agpl.txt.
 #include "../DataStructures/NodeInformationHelpDesk.h"
 
 /*
- * This Plugin locates the nearest point on a street in the road network for a given coordinate.
+ * This Plugin locates the nearest node in the road network for a given coordinate.
  */
 class LocatePlugin : public BasePlugin {
 public:
@@ -41,7 +41,7 @@ public:
 		delete nodeHelpDesk;
 	}
 	std::string GetDescriptor() { return std::string("locate"); }
-	std::string GetVersionString() { return std::string("0.2a (DL)"); }
+	std::string GetVersionString() { return std::string("0.3 (DL)"); }
 	void HandleRequest(std::vector<std::string> parameters, http::Reply& reply) {
 		//check number of parameters
 		if(parameters.size() != 2) {
@@ -58,7 +58,7 @@ public:
 		}
 		//query to helpdesk
 		_Coordinate result;
-		nodeHelpDesk->findNearestNodeCoordForLatLon(_Coordinate(lat, lon), result);
+		nodeHelpDesk->FindNearestNodeCoordForLatLon(_Coordinate(lat, lon), result);
 
 		//Write to stream
 		reply.status = http::Reply::ok;
