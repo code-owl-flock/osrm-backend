@@ -24,6 +24,8 @@ or see http://www.gnu.org/licenses/agpl.txt.
 #include <cassert>
 #include <string>
 #include <vector>
+
+#include "RouteParameters.h"
 #include "../Server/BasicDatastructures.h"
 
 class BasePlugin {
@@ -33,7 +35,7 @@ public:
 	virtual ~BasePlugin() { }
 	virtual std::string GetDescriptor() = 0;
 	virtual std::string GetVersionString() = 0;
-	virtual void HandleRequest(std::vector<std::string> parameters, http::Reply& reply) = 0;
+	virtual void HandleRequest(RouteParameters routeParameters, http::Reply& reply) = 0;
 };
 
 #endif /* BASEPLUGIN_H_ */
