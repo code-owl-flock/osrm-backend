@@ -16,24 +16,25 @@ or see http://www.gnu.org/licenses/agpl.txt.
 */
 
 // Leaflet extension: MouseMarker
-// [marker class that propagates modifier and button presses in mouse click events and allows for changing icons]
+// [marker class that allows for changing icons while dragging]
 
 
 // extended marker class
 L.MouseMarker = L.Marker.extend({
-	initialize: function (latlng, options) {
-		L.Marker.prototype.initialize.apply(this, arguments);
-	},
+//	initialize: function (latlng, options) {
+//		L.Marker.prototype.initialize.apply(this, arguments);
+//	},
 	
-	switchIcon: function( icon ) {
+	// change marker icon
+	changeIcon: function( icon ) {
 		this.options.icon = icon;
 
 		if (this._map) {
 			this._changeIcon();
-			this._reset();
 		}
 	},
-	
+
+	// add/change marker label
 	setLabel: function( label ) {
 		if(this._icon) {
 			this._icon.lastChild.innerHTML=label;
@@ -41,32 +42,17 @@ L.MouseMarker = L.Marker.extend({
 		}
 	},
 	
+	// actual icon changing routine
 	_changeIcon: function () {
-		var options = this.options;
+		var options = this.options,
+	    	map = this._map,
+	    	animation = (map.options.zoomAnimation && map.options.markerZoomAnimation),
+	    	classToAdd = animation ? 'leaflet-zoom-animated' : 'leaflet-zoom-hide';
 
 		if (this._icon) {
-			this._icon = options.icon.switchIcon( this._icon );
-			if (this.options.clickable)									// TODO: only needed until Leaflet 0.4
-				this._icon.className += ' leaflet-clickable';
+			this._icon = options.icon.changeIcon( this._icon );
+			L.DomUtil.addClass(this._icon, classToAdd);
+			L.DomUtil.addClass(this._icon, 'leaflet-clickable');
 		}
-		
-		var panes = this._map._panes;
-		
-		if (this._shadow)
-			panes.shadowPane.removeChild(this._shadow);
-		this._shadow = options.icon.createShadow();
-		if (this._shadow)
-			panes.shadowPane.appendChild(this._shadow);
-	},	
-
-	_onMouseClick: function (e) {
-		L.DomEvent.stopPropagation(e);
-		if (this.dragging && this.dragging.moved()) { return; }
-		this.fire(e.type, {
-			altKey: e.altKey,
-			ctrlKey: e.ctrlKey,
-			shiftKey: e.shiftKey,
-			button: e.button
-		});
 	}
 });
