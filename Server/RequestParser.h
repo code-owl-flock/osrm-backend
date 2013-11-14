@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef REQUEST_PARSER_H
 #define REQUEST_PARSER_H
 
-#include "Http/BasicDatastructures.h"
+#include "Http/CompressionType.h"
 #include "Http/Header.h"
 #include "Http/Request.h"
 
