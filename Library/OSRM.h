@@ -28,21 +28,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef OSRM_H
 #define OSRM_H
 
-#include "../DataStructures/QueryEdge.h"
-#include "../Plugins/BasePlugin.h"
-#include "../Server/Http/Reply.h"
+#include <boost/scoped_ptr.hpp>
+
 #include "../Server/DataStructures/RouteParameters.h"
-#include "../Server/DataStructures/SharedBarriers.h"
-#include "../Server/DataStructures/BaseDataFacade.h"
+#include "../Server/Http/Reply.h"
 #include "../Util/ProgramOptions.h"
 #include "../Util/ServerPaths.h"
 
-#include <boost/noncopyable.hpp>
+class OSRM_impl;
 
-
-class OSRM : boost::noncopyable {
+class OSRM {
 private:
-    typedef boost::unordered_map<std::string, BasePlugin *> PluginMap;
+    OSRM_impl * OSRM_pimpl_;
 public:
     OSRM(
         const ServerPaths & paths,
@@ -50,14 +47,6 @@ public:
     );
     ~OSRM();
     void RunQuery(RouteParameters & route_parameters, http::Reply & reply);
-
-private:
-    void RegisterPlugin(BasePlugin * plugin);
-    PluginMap plugin_map;
-    bool use_shared_memory;
-    SharedBarriers barrier;
-    //base class pointer to the objects
-    BaseDataFacade<QueryEdge::EdgeData> * query_data_facade;
 };
 
-#endif //OSRM_H
+#endif // OSRM_H
