@@ -29,7 +29,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define REQUEST_PARSER_H
 
 #include "Http/CompressionType.h"
-#include "Http/Header.h"
+#include <Header.h>
 
 #include <boost/logic/tribool.hpp>
 #include <boost/tuple/tuple.hpp>
