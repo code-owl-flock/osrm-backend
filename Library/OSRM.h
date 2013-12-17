@@ -30,10 +30,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <boost/scoped_ptr.hpp>
 
-#include "../Server/DataStructures/RouteParameters.h"
-#include "../Server/Http/Reply.h"
+#include <Reply.h>
+#include <RouteParameters.h>
+#include <ServerPaths.h>
+
 #include "../Util/ProgramOptions.h"
-#include "../Util/ServerPaths.h"
 
 class OSRM_impl;
 
