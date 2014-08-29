@@ -25,8 +25,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef EXTRACTORSTRUCTS_H_
-#define EXTRACTORSTRUCTS_H_
+#ifndef FIRST_AND_LAST_SEGMENT_OF_WAY_H__
+#define FIRST_AND_LAST_SEGMENT_OF_WAY_H__
 
 #include "../DataStructures/ExternalMemoryNode.h"
 #include "../typedefs.h"
@@ -34,35 +34,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <limits>
 #include <string>
 
-struct WayIDStartAndEndEdge
+struct FirstAndLastSegmentOfWay
 {
-    unsigned wayID;
+    EdgeID wayID;
     NodeID firstStart;
     NodeID firstTarget;
     NodeID lastStart;
     NodeID lastTarget;
-    WayIDStartAndEndEdge()
+    FirstAndLastSegmentOfWay()
         : wayID(std::numeric_limits<unsigned>::max()), firstStart(std::numeric_limits<unsigned>::max()), firstTarget(std::numeric_limits<unsigned>::max()), lastStart(std::numeric_limits<unsigned>::max()),
           lastTarget(std::numeric_limits<unsigned>::max())
     {
     }
 
-    WayIDStartAndEndEdge(unsigned w, NodeID fs, NodeID ft, NodeID ls, NodeID lt)
+    FirstAndLastSegmentOfWay(unsigned w, NodeID fs, NodeID ft, NodeID ls, NodeID lt)
         : wayID(w), firstStart(fs), firstTarget(ft), lastStart(ls), lastTarget(lt)
     {
     }
 
-    static WayIDStartAndEndEdge min_value()
+    static FirstAndLastSegmentOfWay min_value()
     {
-        return WayIDStartAndEndEdge((std::numeric_limits<unsigned>::min)(),
+        return FirstAndLastSegmentOfWay((std::numeric_limits<unsigned>::min)(),
                                     (std::numeric_limits<unsigned>::min)(),
                                     (std::numeric_limits<unsigned>::min)(),
                                     (std::numeric_limits<unsigned>::min)(),
                                     (std::numeric_limits<unsigned>::min)());
     }
-    static WayIDStartAndEndEdge max_value()
+    static FirstAndLastSegmentOfWay max_value()
     {
-        return WayIDStartAndEndEdge((std::numeric_limits<unsigned>::max)(),
+        return FirstAndLastSegmentOfWay((std::numeric_limits<unsigned>::max)(),
                                     (std::numeric_limits<unsigned>::max)(),
                                     (std::numeric_limits<unsigned>::max)(),
                                     (std::numeric_limits<unsigned>::max)(),
@@ -70,23 +70,15 @@ struct WayIDStartAndEndEdge
     }
 };
 
-struct CmpWayByID
+struct FirstAndLastSegmentOfWayStxxlCompare
 {
-    using value_type = WayIDStartAndEndEdge;
-    bool operator()(const WayIDStartAndEndEdge &a, const WayIDStartAndEndEdge &b) const
+    using value_type = FirstAndLastSegmentOfWay;
+    bool operator()(const FirstAndLastSegmentOfWay &a, const FirstAndLastSegmentOfWay &b) const
     {
         return a.wayID < b.wayID;
     }
-    value_type max_value() { return WayIDStartAndEndEdge::max_value(); }
-    value_type min_value() { return WayIDStartAndEndEdge::min_value(); }
+    value_type max_value() { return FirstAndLastSegmentOfWay::max_value(); }
+    value_type min_value() { return FirstAndLastSegmentOfWay::min_value(); }
 };
 
-struct Cmp
-{
-    using value_type = NodeID;
-    bool operator()(const NodeID left, const NodeID right) const { return left < right; }
-    value_type max_value() { return 0xffffffff; }
-    value_type min_value() { return 0x0; }
-};
-
-#endif /* EXTRACTORSTRUCTS_H_ */
+#endif /* FIRST_AND_LAST_SEGMENT_OF_WAY_H__ */
