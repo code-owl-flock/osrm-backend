@@ -25,15 +25,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "Extractor.h"
+#include "extractor.hpp"
 
-#include "ExtractionContainers.h"
-#include "ExtractionNode.h"
-#include "ExtractionWay.h"
-#include "ExtractorCallbacks.h"
-#include "ExtractorOptions.h"
-#include "RestrictionParser.h"
-#include "ScriptingEnvironment.h"
+#include "extraction_containers.hpp"
+#include "extraction_node.hpp"
+#include "extraction_way.hpp"
+#include "extractor_callbacks.hpp"
+#include "extractor_options.hpp"
+#include "restriction_parser.hpp"
+#include "scripting_environment.hpp"
 
 #include "../Util/GitDescription.h"
 #include "../Util/IniFileUtil.h"
