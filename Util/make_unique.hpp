@@ -54,4 +54,4 @@ template <class T, class... Types>
 typename std::enable_if<std::extent<T>::value != 0, void>::type make_unique(Types &&...) = delete;
 }
 
-#endif //MAKE_UNIQUE_H_
+#endif // MAKE_UNIQUE_H_

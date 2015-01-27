@@ -47,10 +47,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace
 {
-static const char COL_RESET[] { "\x1b[0m"};
-static const char RED[] { "\x1b[31m"};
+static const char COL_RESET[]{"\x1b[0m"};
+static const char RED[]{"\x1b[31m"};
 #ifndef NDEBUG
-static const char YELLOW[] { "\x1b[33m"};
+static const char YELLOW[]{"\x1b[33m"};
 #endif
 // static const char GREEN[] { "\x1b[32m"};
 // static const char BLUE[] { "\x1b[34m"};
@@ -95,7 +95,7 @@ std::ostringstream &SimpleLogger::Write(LogLevel lvl)
             os << "debug";
 #endif
             break;
-        default: //logINFO:
+        default: // logINFO:
             os << "info";
             break;
         }
@@ -127,7 +127,7 @@ SimpleLogger::~SimpleLogger()
                       << std::endl;
 #endif
             break;
-        default: //logINFO:
+        default: // logINFO:
             std::cout << os.str() << (is_terminal ? COL_RESET : "") << std::endl;
             break;
         }

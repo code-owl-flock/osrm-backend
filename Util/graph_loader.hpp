@@ -28,13 +28,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef GRAPH_LOADER_HPP
 #define GRAPH_LOADER_HPP
 
+#include "fingerprint.hpp"
 #include "osrm_exception.hpp"
+#include "simple_logger.hpp"
 #include "../data_structures/external_memory_node.hpp"
 #include "../data_structures/import_edge.hpp"
 #include "../data_structures/query_node.hpp"
 #include "../data_structures/restriction.hpp"
-#include "../Util/fingerprint.hpp"
-#include "../Util/simple_logger.hpp"
 #include "../typedefs.h"
 
 #include <boost/assert.hpp>
@@ -80,7 +80,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
     for (NodeID i = 0; i < n; ++i)
     {
         input_stream.read((char *)&current_node, sizeof(ExternalMemoryNode));
-        int_to_ext_node_id_map->emplace_back(current_node.lat, current_node.lon, current_node.node_id);
+        int_to_ext_node_id_map->emplace_back(current_node.lat, current_node.lon,
+                                             current_node.node_id);
         ext_to_int_id_map.emplace(current_node.node_id, i);
         if (current_node.barrier)
         {
@@ -102,7 +103,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
         auto internal_id_iter = ext_to_int_id_map.find(current_restriction.from.node);
         if (internal_id_iter == ext_to_int_id_map.end())
         {
-            SimpleLogger().Write(logDEBUG) << "Unmapped from node " << current_restriction.from.node << " of restriction";
+            SimpleLogger().Write(logDEBUG) << "Unmapped from node " << current_restriction.from.node
+                                           << " of restriction";
             continue;
         }
         current_restriction.from.node = internal_id_iter->second;
@@ -110,7 +112,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
         internal_id_iter = ext_to_int_id_map.find(current_restriction.via.node);
         if (internal_id_iter == ext_to_int_id_map.end())
         {
-            SimpleLogger().Write(logDEBUG) << "Unmapped via node " << current_restriction.via.node << " of restriction";
+            SimpleLogger().Write(logDEBUG) << "Unmapped via node " << current_restriction.via.node
+                                           << " of restriction";
             continue;
         }
 
@@ -119,7 +122,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
         internal_id_iter = ext_to_int_id_map.find(current_restriction.to.node);
         if (internal_id_iter == ext_to_int_id_map.end())
         {
-            SimpleLogger().Write(logDEBUG) << "Unmapped to node " << current_restriction.to.node << " of restriction";
+            SimpleLogger().Write(logDEBUG) << "Unmapped to node " << current_restriction.to.node
+                                           << " of restriction";
             continue;
         }
         current_restriction.to.node = internal_id_iter->second;
@@ -195,17 +199,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
             std::swap(forward, backward);
         }
 
-        edge_list.emplace_back(source,
-                               target,
-                               nameID,
-                               weight,
-                               forward,
-                               backward,
-                               is_roundabout,
-                               ignore_in_grid,
-                               is_access_restricted,
-                               travel_mode,
-                               is_split);
+        edge_list.emplace_back(source, target, nameID, weight, forward, backward, is_roundabout,
+                               ignore_in_grid, is_access_restricted, travel_mode, is_split);
     }
     ext_to_int_id_map.clear();
 
@@ -216,9 +211,8 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
         if ((edge_list[i - 1].target == edge_list[i].target) &&
             (edge_list[i - 1].source == edge_list[i].source))
         {
-            const bool edge_flags_equivalent =
-                (edge_list[i - 1].forward == edge_list[i].forward) &&
-                (edge_list[i - 1].backward == edge_list[i].backward);
+            const bool edge_flags_equivalent = (edge_list[i - 1].forward == edge_list[i].forward) &&
+                                               (edge_list[i - 1].backward == edge_list[i].backward);
             const bool edge_flags_are_superset1 =
                 (edge_list[i - 1].forward && edge_list[i - 1].backward) &&
                 (edge_list[i].forward != edge_list[i].backward);
@@ -263,11 +257,11 @@ NodeID readBinaryOSRMGraphFromStream(std::istream &input_stream,
             }
         }
     }
-    const auto new_end_iter = std::remove_if(edge_list.begin(), edge_list.end(), [] (const EdgeT &edge)
-                                        {
-                                            return edge.source == SPECIAL_NODEID ||
-                                                   edge.target == SPECIAL_NODEID;
-                                        });
+    const auto new_end_iter =
+        std::remove_if(edge_list.begin(), edge_list.end(), [](const EdgeT &edge)
+                       {
+                           return edge.source == SPECIAL_NODEID || edge.target == SPECIAL_NODEID;
+                       });
     edge_list.erase(new_end_iter, edge_list.end()); // remove excess candidates.
     edge_list.shrink_to_fit();
     SimpleLogger().Write() << "Graph loaded ok and has " << edge_list.size() << " edges";

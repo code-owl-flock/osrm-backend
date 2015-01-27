@@ -28,7 +28,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compute_angle.hpp"
 
 #include "trigonometry_table.hpp"
-#include "../Util/mercator.hpp"
+#include "../util/mercator.hpp"
 
 #include <osrm/coordinate.hpp>
 

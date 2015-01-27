@@ -23,20 +23,20 @@ or see http://www.gnu.org/licenses/agpl.txt.
 
 #include <algorithm>
 
-namespace osrm {
+namespace osrm
+{
 
-template<class Container>
-auto max_element(const Container & c) -> decltype(std::max_element(c.begin(), c.end()))
+template <class Container>
+auto max_element(const Container &c) -> decltype(std::max_element(c.begin(), c.end()))
 {
     return std::max_element(c.begin(), c.end());
 }
 
-template<class Container>
-auto max_element(const Container & c) -> decltype(std::max_element(c.cbegin(), c.cend()))
+template <class Container>
+auto max_element(const Container &c) -> decltype(std::max_element(c.cbegin(), c.cend()))
 {
     return std::max_element(c.cbegin(), c.cend());
 }
-
 }
 
 #endif // RANGE_ALGORITHMS_HPP

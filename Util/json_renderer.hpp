@@ -35,7 +35,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <osrm/json_container.hpp>
 
-namespace JSON {
+namespace JSON
+{
 
 struct Renderer : mapbox::util::static_visitor<>
 {
