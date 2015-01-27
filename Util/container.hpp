@@ -37,7 +37,8 @@ namespace osrm
 template <typename T> void sort_unique_resize(std::vector<T> &vector)
 {
     std::sort(vector.begin(), vector.end());
-    const auto number_of_unique_elements = std::unique(vector.begin(), vector.end()) - vector.begin();
+    const auto number_of_unique_elements =
+        std::unique(vector.begin(), vector.end()) - vector.begin();
     vector.resize(number_of_unique_elements);
 }
 
@@ -47,9 +48,11 @@ template <typename T> void sort_unique_resize(std::vector<T> &vector)
 //     vector.shrink_to_fit();
 // }
 
-// template <typename T> inline void remove_consecutive_duplicates_from_vector(std::vector<T> &vector)
+// template <typename T> inline void remove_consecutive_duplicates_from_vector(std::vector<T>
+// &vector)
 // {
-//     const auto number_of_unique_elements = std::unique(vector.begin(), vector.end()) - vector.begin();
+//     const auto number_of_unique_elements = std::unique(vector.begin(), vector.end()) -
+//     vector.begin();
 //     vector.resize(number_of_unique_elements);
 // }
 
@@ -67,7 +70,8 @@ Function for_each_pair(ForwardIterator begin, ForwardIterator end, Function func
     while (next != end)
     {
         function(*begin, *next);
-        begin = std::next(begin); next = std::next(next);
+        begin = std::next(begin);
+        next = std::next(next);
     }
     return function;
 }
@@ -77,6 +81,5 @@ Function for_each_pair(ContainerT &container, Function function)
 {
     return for_each_pair(std::begin(container), std::end(container), function);
 }
-
 }
 #endif /* CONTAINER_HPP_ */

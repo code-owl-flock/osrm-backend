@@ -32,7 +32,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <osrm/json_container.hpp>
 
-namespace JSON {
+namespace JSON
+{
 
 struct XMLToArrayRenderer : mapbox::util::static_visitor<>
 {
@@ -66,7 +67,6 @@ struct XMLToArrayRenderer : mapbox::util::static_visitor<>
                 out.push_back(' ');
                 out.insert(out.end(), ++(*iterator).first.begin(), (*iterator).first.end());
                 out.push_back('=');
-
             }
             mapbox::util::apply_visitor(XMLToArrayRenderer(out), (*iterator).second);
             if (iterator->first.at(0) != '_')
@@ -111,29 +111,28 @@ struct XMLToArrayRenderer : mapbox::util::static_visitor<>
     std::vector<char> &out;
 };
 
-template<class JSONObject>
-inline void xml_render(std::vector<char> &out, const JSONObject &object)
+template <class JSONObject> inline void xml_render(std::vector<char> &out, const JSONObject &object)
 {
     Value value = object;
     mapbox::util::apply_visitor(XMLToArrayRenderer(out), value);
 }
 
-template<class JSONObject>
-inline void gpx_render(std::vector<char> &out, const JSONObject &object)
+template <class JSONObject> inline void gpx_render(std::vector<char> &out, const JSONObject &object)
 {
     // add header
 
-    const std::string header {"<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx creator=\"OSRM Routing Engine\""
-     " version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:xsi=\"http:"
-     "//www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topogr"
-     "afix.com/GPX/1/1 gpx.xsd\"><metadata><copyright author=\"Project OSRM\"><lice"
-     "nse>Data (c) OpenStreetMap contributors (ODbL)</license></copyright></metadat"
-     "a><rte>"};
+    const std::string header{
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx creator=\"OSRM Routing Engine\""
+        " version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:xsi=\"http:"
+        "//www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topogr"
+        "afix.com/GPX/1/1 gpx.xsd\"><metadata><copyright author=\"Project OSRM\"><lice"
+        "nse>Data (c) OpenStreetMap contributors (ODbL)</license></copyright></metadat"
+        "a><rte>"};
     out.insert(out.end(), header.begin(), header.end());
 
     xml_render(out, object);
 
-    const std::string footer {"</rte></gpx>"};
+    const std::string footer{"</rte></gpx>"};
     out.insert(out.end(), footer.begin(), footer.end());
 }
 } // namespace JSON

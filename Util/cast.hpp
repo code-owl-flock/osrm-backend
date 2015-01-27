@@ -38,7 +38,8 @@ struct cast
 {
     // convert scoped enums to integers
     template <typename Enumeration>
-    static auto enum_to_underlying(Enumeration const value) -> typename std::underlying_type<Enumeration>::type
+    static auto enum_to_underlying(Enumeration const value) ->
+        typename std::underlying_type<Enumeration>::type
     {
         return static_cast<typename std::underlying_type<Enumeration>::type>(value);
     }
@@ -145,10 +146,7 @@ struct cast
     template <typename T> struct scientific_policy : boost::spirit::karma::real_policies<T>
     {
         //  we want the numbers always to be in fixed format
-        static int floatfield(T)
-        {
-            return boost::spirit::karma::real_policies<T>::fmtflags::fixed;
-        }
+        static int floatfield(T) { return boost::spirit::karma::real_policies<T>::fmtflags::fixed; }
         static unsigned int precision(T) { return 6; }
     };
     typedef boost::spirit::karma::real_generator<double, scientific_policy<double>> science_type;
@@ -174,8 +172,7 @@ struct cast
         return output;
     }
 
-    static void double_with_two_digits_to_string(const double value,
-                                                              std::string &output)
+    static void double_with_two_digits_to_string(const double value, std::string &output)
     {
         // The largest 32-bit integer is 4294967295, that is 10 chars
         // On the safe side, add 1 for sign, and 1 for trailing zero

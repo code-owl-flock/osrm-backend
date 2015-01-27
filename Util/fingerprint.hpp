@@ -35,7 +35,7 @@ class FingerPrint
 {
   public:
     FingerPrint();
-    FingerPrint(const FingerPrint&) = delete;
+    FingerPrint(const FingerPrint &) = delete;
     ~FingerPrint();
     const boost::uuids::uuid &GetFingerPrint() const;
     bool IsMagicNumberOK() const;
