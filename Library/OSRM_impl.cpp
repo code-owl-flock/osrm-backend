@@ -33,8 +33,8 @@ class named_mutex;
 }
 }
 
-#include "OSRM_impl.h"
-#include "OSRM.h"
+#include "osrm_impl.hpp"
+#include "osrm.hpp"
 
 #include "../plugins/distance_table.hpp"
 #include "../plugins/hello_world.hpp"
