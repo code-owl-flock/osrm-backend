@@ -25,9 +25,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "Connection.h"
-#include "RequestHandler.h"
-#include "RequestParser.h"
+#include "connection.hpp"
+#include "request_handler.hpp"
+#include "request_parser.hpp"
 
 #include <boost/assert.hpp>
 #include <boost/bind.hpp>
