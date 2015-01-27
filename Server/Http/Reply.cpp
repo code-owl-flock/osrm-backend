@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2013, Project OSRM, Dennis Luxen, others
+Copyright (c) 2015, Project OSRM, Dennis Luxen, others
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -25,16 +25,26 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "Reply.h"
+#include "reply.hpp"
 
 #include "../../Util/cast.hpp"
 
 namespace http
 {
 
-void Reply::SetSize(const unsigned size)
+const char okHTML[] = "";
+const char badRequestHTML[] = "{\"status\": 400,\"status_message\":\"Bad Request\"}";
+const char internalServerErrorHTML[] =
+    "{\"status\": 500,\"status_message\":\"Internal Server Error\"}";
+const char seperators[] = {':', ' '};
+const char crlf[] = {'\r', '\n'};
+const std::string okString = "HTTP/1.0 200 OK\r\n";
+const std::string badRequestString = "HTTP/1.0 400 Bad Request\r\n";
+const std::string internalServerErrorString = "HTTP/1.0 500 Internal Server Error\r\n";
+
+void reply::set_size(const std::size_t size)
 {
-    for (Header &h : headers)
+    for (header &h : headers)
     {
         if ("Content-Length" == h.name)
         {
@@ -43,14 +53,13 @@ void Reply::SetSize(const unsigned size)
     }
 }
 
-// Sets the size of the uncompressed output.
-void Reply::SetUncompressedSize() { SetSize(static_cast<unsigned>(content.size())); }
+void reply::set_uncompressed_size() { set_size(content.size()); }
 
-std::vector<boost::asio::const_buffer> Reply::ToBuffers()
+std::vector<boost::asio::const_buffer> reply::to_buffers()
 {
     std::vector<boost::asio::const_buffer> buffers;
-    buffers.push_back(ToBuffer(status));
-    for (const Header &h : headers)
+    buffers.push_back(status_to_buffer(status));
+    for (const header &h : headers)
     {
         buffers.push_back(boost::asio::buffer(h.name));
         buffers.push_back(boost::asio::buffer(seperators));
@@ -62,13 +71,12 @@ std::vector<boost::asio::const_buffer> Reply::ToBuffers()
     return buffers;
 }
 
-std::vector<boost::asio::const_buffer> Reply::HeaderstoBuffers()
+std::vector<boost::asio::const_buffer> reply::headers_to_buffers()
 {
     std::vector<boost::asio::const_buffer> buffers;
-    buffers.push_back(ToBuffer(status));
-    for (std::size_t i = 0; i < headers.size(); ++i)
+    buffers.push_back(status_to_buffer(status));
+    for (const header &current_header : headers)
     {
-        Header &current_header = headers[i];
         buffers.push_back(boost::asio::buffer(current_header.name));
         buffers.push_back(boost::asio::buffer(seperators));
         buffers.push_back(boost::asio::buffer(current_header.value));
@@ -78,13 +86,13 @@ std::vector<boost::asio::const_buffer> Reply::HeaderstoBuffers()
     return buffers;
 }
 
-Reply Reply::StockReply(Reply::status_type status)
+reply reply::stock_reply(const reply::status_type status)
 {
-    Reply reply;
+    reply reply;
     reply.status = status;
     reply.content.clear();
 
-    const std::string status_string = reply.ToString(status);
+    const std::string status_string = reply.status_to_string(status);
     reply.content.insert(reply.content.end(), status_string.begin(), status_string.end());
     reply.headers.emplace_back("Access-Control-Allow-Origin", "*");
     reply.headers.emplace_back("Content-Length", cast::integral_to_string(reply.content.size()));
@@ -92,31 +100,31 @@ Reply Reply::StockReply(Reply::status_type status)
     return reply;
 }
 
-std::string Reply::ToString(Reply::status_type status)
+std::string reply::status_to_string(const reply::status_type status)
 {
-    if (Reply::ok == status)
+    if (reply::ok == status)
     {
         return okHTML;
     }
-    if (Reply::badRequest == status)
+    if (reply::bad_request == status)
     {
         return badRequestHTML;
     }
     return internalServerErrorHTML;
 }
 
-boost::asio::const_buffer Reply::ToBuffer(Reply::status_type status)
+boost::asio::const_buffer reply::status_to_buffer(const reply::status_type status)
 {
-    if (Reply::ok == status)
+    if (reply::ok == status)
     {
         return boost::asio::buffer(okString);
     }
-    if (Reply::internalServerError == status)
+    if (reply::internal_server_error == status)
     {
         return boost::asio::buffer(internalServerErrorString);
     }
     return boost::asio::buffer(badRequestString);
 }
 
-Reply::Reply() : status(ok) {}
+reply::reply() : status(ok) {}
 }
