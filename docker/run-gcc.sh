@@ -3,10 +3,6 @@
 set -e
 set -o pipefail
 
-docker build \
-    -t mapbox/osrm:linux \
-    docker/
-
 docker run \
     -i \
     -e "CXX=g++" \
