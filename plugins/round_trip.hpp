@@ -116,70 +116,83 @@ template <class DataFacadeT> class RoundTripPlugin final : public BasePlugin
         }
 
         // compute TSP round trip
-        InternalRouteResult min_route_nn;
-        InternalRouteResult min_route_fi;
-        InternalRouteResult min_route_bf;
-        std::vector<int> min_loc_permutation_nn(phantom_node_vector.size(), -1);
-        std::vector<int> min_loc_permutation_fi(phantom_node_vector.size(), -1);
-        std::vector<int> min_loc_permutation_bf(phantom_node_vector.size(), -1);
+        InternalRouteResult min_route;
+        std::vector<int> min_loc_permutation(phantom_node_vector.size(), -1);
         TIMER_STOP(tsp_pre);
 
 
+
+
         //######################### NEAREST NEIGHBOUR ###############################//
-        TIMER_START(tsp_nn);
-        osrm::tsp::NearestNeighbour(route_parameters, phantom_node_vector, *result_table, min_route_nn, min_loc_permutation_nn);
-        search_engine_ptr->shortest_path(min_route_nn.segment_end_coordinates, route_parameters.uturns, min_route_nn);
-        TIMER_STOP(tsp_nn);
-        SimpleLogger().Write() << "Distance " << min_route_nn.shortest_path_length;
-        SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp_nn) + TIMER_MSEC(tsp_pre);
+        TIMER_START(tsp);
+        osrm::tsp::NearestNeighbour(route_parameters, phantom_node_vector, *result_table, min_route, min_loc_permutation);
+        search_engine_ptr->shortest_path(min_route.segment_end_coordinates, route_parameters.uturns, min_route);
+        TIMER_STOP(tsp);
+        SimpleLogger().Write() << "Distance " << min_route.shortest_path_length;
+        SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp) + TIMER_MSEC(tsp_pre);
 
-        osrm::json::Array json_loc_permutation_nn;
-        json_loc_permutation_nn.values.insert(json_loc_permutation_nn.values.end(), min_loc_permutation_nn.begin(), min_loc_permutation_nn.end());
-        json_result.values["nn_loc_permutation"] = json_loc_permutation_nn;
-        json_result.values["nn_distance"] = min_route_nn.shortest_path_length;
-        json_result.values["nn_runtime"] = TIMER_MSEC(tsp_nn) + TIMER_MSEC(tsp_pre);
-
-
-        //########################### BRUTE FORCE ####################################//
-        if (route_parameters.coordinates.size() < 12) {
-            TIMER_START(tsp_bf);
-            osrm::tsp::BruteForce(route_parameters, phantom_node_vector, *result_table, min_route_bf, min_loc_permutation_bf);
-            search_engine_ptr->shortest_path(min_route_bf.segment_end_coordinates, route_parameters.uturns, min_route_bf);
-            TIMER_STOP(tsp_bf);
-            SimpleLogger().Write() << "Distance " << min_route_bf.shortest_path_length;
-            SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp_bf) + TIMER_MSEC(tsp_pre);
-
-            osrm::json::Array json_loc_permutation_bf;
-            json_loc_permutation_bf.values.insert(json_loc_permutation_bf.values.end(), min_loc_permutation_bf.begin(), min_loc_permutation_bf.end());
-            json_result.values["bf_loc_permutation"] = json_loc_permutation_bf;
-            json_result.values["bf_distance"] = min_route_bf.shortest_path_length;
-            json_result.values["bf_runtime"] = TIMER_MSEC(tsp_bf) + TIMER_MSEC(tsp_pre);
-        } else {
-            json_result.values["bf_distance"] = -1;
-            json_result.values["bf_runtime"] = -1;
-        }
+        osrm::json::Array json_loc_permutation;
+        json_loc_permutation.values.insert(json_loc_permutation.values.end(), min_loc_permutation.begin(), min_loc_permutation.end());
+        json_result.values["loc_permutation"] = json_loc_permutation;
+        json_result.values["distance"] = min_route.shortest_path_length;
+        json_result.values["runtime"] = TIMER_MSEC(tsp);
 
 
-        //######################## FARTHEST INSERTION ###############################//
-        TIMER_START(tsp_fi);
-        osrm::tsp::FarthestInsertion(route_parameters, phantom_node_vector, *result_table, min_route_fi, min_loc_permutation_fi);
-        search_engine_ptr->shortest_path(min_route_fi.segment_end_coordinates, route_parameters.uturns, min_route_fi);
-        TIMER_STOP(tsp_fi);
-        SimpleLogger().Write() << "Distance " << min_route_fi.shortest_path_length;
-        SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp_fi) + TIMER_MSEC(tsp_pre);
 
-        osrm::json::Array json_loc_permutation_fi;
-        json_loc_permutation_fi.values.insert(json_loc_permutation_fi.values.end(), min_loc_permutation_fi.begin(), min_loc_permutation_fi.end());
-        json_result.values["fi_loc_permutation"] = json_loc_permutation_fi;
-        json_result.values["fi_distance"] = min_route_fi.shortest_path_length;
-        json_result.values["fi_runtime"] = TIMER_MSEC(tsp_fi) + TIMER_MSEC(tsp_pre);
+        // if (route_parameters.tsp_algo.compare("NN"))
+        //     //######################### NEAREST NEIGHBOUR ###############################//
+        //     TIMER_START(tsp);
+        //     osrm::tsp::NearestNeighbour(route_parameters, phantom_node_vector, *result_table, min_route, min_loc_permutation);
+        //     search_engine_ptr->shortest_path(min_route.segment_end_coordinates, route_parameters.uturns, min_route);
+        //     TIMER_STOP(tsp);
+        //     SimpleLogger().Write() << "Distance " << min_route.shortest_path_length;
+        //     SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp) + TIMER_MSEC(tsp_pre);
+
+        //     osrm::json::Array json_loc_permutation;
+        //     json_loc_permutation.values.insert(json_loc_permutation.values.end(), min_loc_permutation.begin(), min_loc_permutation.end());
+        //     json_result.values["loc_permutation"] = json_loc_permutation;
+        //     json_result.values["distance"] = min_route.shortest_path_length;
+        //     json_result.values["runtime"] = TIMER_MSEC(tsp);
+        // else if (route_parameters.tsp_algo.compare("BF")
+        //     //########################### BRUTE FORCE ####################################//
+        //     if (route_parameters.coordinates.size() < 12) {
+        //         TIMER_START(tsp);
+        //         osrm::tsp::BruteForce(route_parameters, phantom_node_vector, *result_table, min_route, min_loc_permutation);
+        //         search_engine_ptr->shortest_path(min_route.segment_end_coordinates, route_parameters.uturns, min_route);
+        //         TIMER_STOP(tsp);
+        //         SimpleLogger().Write() << "Distance " << min_route.shortest_path_length;
+        //         SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp);
+
+        //         osrm::json::Array json_loc_permutation;
+        //         json_loc_permutation.values.insert(json_loc_permutation.values.end(), min_loc_permutation.begin(), min_loc_permutation.end());
+        //         json_result.values["loc_permutation"] = json_loc_permutation;
+        //         json_result.values["distance"] = min_route.shortest_path_length;
+        //         json_result.values["runtime"] = TIMER_MSEC(tsp);
+        //     } else {
+        //         json_result.values["distance"] = -1;
+        //         json_result.values["runtime"] = -1;
+        //     }
+        // else
+        //     //######################## FARTHEST INSERTION ###############################//
+        //     TIMER_START(tsp);
+        //     osrm::tsp::FarthestInsertion(route_parameters, phantom_node_vector, *result_table, min_route, min_loc_permutation);
+        //     search_engine_ptr->shortest_path(min_route.segment_end_coordinates, route_parameters.uturns, min_route);
+        //     TIMER_STOP(tsp);
+        //     SimpleLogger().Write() << "Distance " << min_route.shortest_path_length;
+        //     SimpleLogger().Write() << "Time " << TIMER_MSEC(tsp);
+
+        //     osrm::json::Array json_loc_permutation;
+        //     json_loc_permutation.values.insert(json_loc_permutation.values.end(), min_loc_permutation.begin(), min_loc_permutation.end());
+        //     json_result.values["loc_permutation"] = json_loc_permutation;
+        //     json_result.values["distance"] = min_route.shortest_path_length;
+        //     json_result.values["runtime"] = TIMER_MSEC(tsp);
 
         // return geometry result to json
         std::unique_ptr<BaseDescriptor<DataFacadeT>> descriptor;
         descriptor = osrm::make_unique<JSONDescriptor<DataFacadeT>>(facade);
 
         descriptor->SetConfig(route_parameters);
-        descriptor->Run(min_route_fi, json_result);
+        descriptor->Run(min_route, json_result);
 
 
 
