@@ -58,6 +58,9 @@ When /^I match I should get$/ do |table|
         end
       end
 
+      puts table
+      puts sub_matchings
+
       ok = true
       encoded_result = ""
       extended_target = ""
