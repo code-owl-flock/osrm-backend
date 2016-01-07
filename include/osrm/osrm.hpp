@@ -45,21 +45,26 @@ struct Object;
 
 namespace engine
 {
+class Engine;
+struct EngineConfig;
 struct RouteParameters;
+}
+
+using engine::EngineConfig;
+using engine::RouteParameters;
+namespace json = util::json;
+
 class OSRM
 {
   private:
-    class OSRM_impl;
-    std::unique_ptr<OSRM_impl> OSRM_pimpl_;
+    std::unique_ptr<engine::Engine> engine_;
 
   public:
-    OSRM(LibOSRMConfig &lib_config);
+    OSRM(EngineConfig &lib_config);
     ~OSRM(); // needed because we need to define it with the implementation of OSRM_impl
-    int RunQuery(const RouteParameters &route_parameters, util::json::Object &json_result);
+    int RunQuery(const RouteParameters &route_parameters, json::Object &json_result);
 };
-}
 
-using engine::OSRM;
 }
 
 #endif // OSRM_HPP
