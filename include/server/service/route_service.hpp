@@ -20,12 +20,13 @@ namespace service
 class RouteService final : public BaseService
 {
   public:
-    RouteService(OSRM& routing_machine) : BaseService(routing_machine) {}
+    RouteService(OSRM &routing_machine) : BaseService(routing_machine) {}
 
-    virtual engine::Status RunQuery(std::vector<util::FixedPointCoordinate> coordinates,
-                                    std::string &options,
-                                    util::json::Object &json_result) final override;
-    virtual unsigned GetVersion() final override { return 1; }
+    engine::Status RunQuery(std::vector<util::FixedPointCoordinate> coordinates,
+                            std::string &options,
+                            util::json::Object &result) final override;
+
+    unsigned GetVersion() final override { return 1; }
 };
 }
 }
